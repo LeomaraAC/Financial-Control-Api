@@ -14,6 +14,14 @@ def _as_bool(value: str | None, default: bool = False) -> bool:
     return value.strip().lower() in {"1", "true", "yes", "on"}
 
 
+def _as_list(value: str | None, default: list[str]) -> list[str]:
+    if value is None:
+        return default
+
+    resolved = [item.strip() for item in value.split(",") if item.strip()]
+    return resolved or default
+
+
 class Config:
     DEBUG = False
     TESTING = False
@@ -34,6 +42,12 @@ class Config:
         seconds=int(os.getenv("JWT_REFRESH_TOKEN_EXPIRES", "604800"))
     )
     AUTO_CREATE_DATABASE = _as_bool(os.getenv("AUTO_CREATE_DATABASE"), False)
+    CORS_ALLOWED_ORIGINS = _as_list(
+        os.getenv("CORS_ALLOWED_ORIGINS"),
+        ["http://localhost:4200", "http://127.0.0.1:4200"],
+    )
+    CORS_ALLOWED_HEADERS = ["Authorization", "Content-Type", "Accept"]
+    CORS_ALLOWED_METHODS = ["GET", "POST", "PUT", "DELETE", "OPTIONS"]
     SWAGGER = {
         "title": "Financial Control API",
         "uiversion": 3,

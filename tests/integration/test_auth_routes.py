@@ -45,3 +45,19 @@ def test_refresh_returns_new_access_token(client, user_payload: dict) -> None:
 
     assert refresh_response.status_code == 200
     assert refresh_response.get_json()["access_token"]
+
+
+def test_login_preflight_includes_cors_headers(client) -> None:
+    response = client.options(
+        "/auth/login",
+        headers={
+            "Origin": "http://localhost:4200",
+            "Access-Control-Request-Method": "POST",
+            "Access-Control-Request-Headers": "content-type",
+        },
+    )
+
+    assert response.status_code == 200
+    assert response.headers["Access-Control-Allow-Origin"] == "http://localhost:4200"
+    assert "Content-Type" in response.headers["Access-Control-Allow-Headers"]
+    assert "POST" in response.headers["Access-Control-Allow-Methods"]

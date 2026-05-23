@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from flask import Flask, jsonify
+from flask import Flask, jsonify, request
 from flask_jwt_extended import JWTManager
 from flasgger import Swagger
 from werkzeug.exceptions import HTTPException
@@ -25,6 +25,7 @@ def create_app(config_name: str | None = None, overrides: dict | None = None) ->
     jwt = JWTManager(app)
     Swagger(app, template=_swagger_template())
 
+    _register_cors(app)
     _register_error_handlers(app)
     _register_jwt_handlers(jwt)
     _register_blueprints(app)
@@ -67,6 +68,25 @@ def _register_error_handlers(app: Flask) -> None:
         if app.config.get("TESTING"):
             raise error
         return jsonify({"error": "InternalServerError", "message": str(error)}), 500
+
+
+def _register_cors(app: Flask) -> None:
+    allowed_origins = set(app.config.get("CORS_ALLOWED_ORIGINS", []))
+    allowed_headers = ", ".join(app.config.get("CORS_ALLOWED_HEADERS", []))
+    allowed_methods = ", ".join(app.config.get("CORS_ALLOWED_METHODS", []))
+
+    @app.after_request
+    def add_cors_headers(response):
+        request_origin = request.headers.get("Origin")
+
+        if request_origin in allowed_origins:
+            response.headers["Access-Control-Allow-Origin"] = request_origin
+            response.headers["Access-Control-Allow-Headers"] = allowed_headers
+            response.headers["Access-Control-Allow-Methods"] = allowed_methods
+            response.headers["Access-Control-Max-Age"] = "600"
+            response.vary.add("Origin")
+
+        return response
 
 
 def _register_jwt_handlers(jwt: JWTManager) -> None:
