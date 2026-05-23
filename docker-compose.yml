@@ -1,0 +1,43 @@
+version: "3.9"
+
+services:
+  api:
+    build: .
+    command: flask run --host=0.0.0.0 --port=5000
+    ports:
+      - "5000:5000"
+    environment:
+      FLASK_APP: app.py
+      FLASK_ENV: development
+      AUTO_CREATE_DATABASE: "true"
+      PYTHONPATH: /app
+      DATABASE_URL: postgresql+psycopg://postgres:postgres@db:5432/financial_db
+      TEST_DATABASE_URL: postgresql+psycopg://postgres:postgres@db:5432/financial_db_test
+      JWT_SECRET_KEY: development-jwt-secret-key-with-32-bytes
+      JWT_ACCESS_TOKEN_EXPIRES: "3600"
+      JWT_REFRESH_TOKEN_EXPIRES: "604800"
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - .:/app
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: financial_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/db/init:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  pgdata:
