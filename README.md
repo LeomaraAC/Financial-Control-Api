@@ -74,6 +74,34 @@ docker compose run --rm -e FLASK_ENV=testing api pytest -q
 - `PUT /transactions/<id>`
 - `DELETE /transactions/<id>`
 
+## Payload de transactions
+
+- `POST /transactions/` agora exige `date` no formato ISO `YYYY-MM-DD`.
+- `PUT /transactions/<id>` aceita `date` para alterar a data da transacao; quando omitido, a data atual e mantida.
+
+Exemplo de criacao:
+
+```json
+{
+	"description": "Rent",
+	"amount": "850.00",
+	"date": "2026-05-22",
+	"category_id": 3,
+	"type": "D"
+}
+```
+
+Exemplo de atualizacao:
+
+```json
+{
+	"description": "Updated rent",
+	"amount": "900.00",
+	"date": "2026-05-23",
+	"type": "D"
+}
+```
+
 ## Observacoes
 
 - O `user_id` sempre vem do JWT.

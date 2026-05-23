@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from sqlalchemy import CheckConstraint, Column, ForeignKey, Integer, Numeric, String
+from sqlalchemy import CheckConstraint, Column, Date, ForeignKey, Integer, Numeric, String
 from sqlalchemy.orm import declarative_base, relationship
 
 Base = declarative_base()
@@ -47,6 +47,7 @@ class TransactionModel(Base):
     id = Column(Integer, primary_key=True, autoincrement=True)
     description = Column(String(255), nullable=False)
     amount = Column(Numeric(12, 2), nullable=False)
+    date = Column(Date, nullable=False)
     category_id = Column(
         Integer,
         ForeignKey("categories.id", ondelete="RESTRICT"),

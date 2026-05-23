@@ -78,6 +78,10 @@ def list_transactions():
                   amount:
                     type: string
                     example: "850.00"
+                  date:
+                    type: string
+                    format: date
+                    example: "2026-05-22"
                   category_id:
                     type: integer
                     example: 3
@@ -120,6 +124,7 @@ def create_transaction():
           required:
             - description
             - amount
+            - date
             - category_id
             - type
           properties:
@@ -129,6 +134,10 @@ def create_transaction():
             amount:
               type: string
               example: "850.00"
+            date:
+              type: string
+              format: date
+              example: "2026-05-22"
             category_id:
               type: integer
               example: 3
@@ -153,6 +162,10 @@ def create_transaction():
             amount:
               type: string
               example: "850.00"
+            date:
+              type: string
+              format: date
+              example: "2026-05-22"
             category_id:
               type: integer
               example: 3
@@ -170,6 +183,7 @@ def create_transaction():
     ).execute(
         description=payload.get("description", ""),
         amount=payload.get("amount", "0"),
+      date=payload.get("date", ""),
         category_id=int(_resolve_category_id(payload) or 0),
         transaction_type=payload.get("type", ""),
         user_id=_user_id(),
@@ -209,6 +223,10 @@ def get_transaction(transaction_id: int):
             amount:
               type: string
               example: "850.00"
+            date:
+              type: string
+              format: date
+              example: "2026-05-22"
             category_id:
               type: integer
               example: 3
@@ -257,6 +275,10 @@ def update_transaction(transaction_id: int):
             amount:
               type: string
               example: "900.00"
+            date:
+              type: string
+              format: date
+              example: "2026-05-23"
             category_id:
               type: integer
               example: 3
@@ -281,6 +303,10 @@ def update_transaction(transaction_id: int):
             amount:
               type: string
               example: "900.00"
+            date:
+              type: string
+              format: date
+              example: "2026-05-23"
             category_id:
               type: integer
               example: 3
@@ -301,6 +327,7 @@ def update_transaction(transaction_id: int):
         user_id=_user_id(),
         description=payload.get("description"),
         amount=payload.get("amount"),
+      date=payload.get("date"),
         category_id=int(resolved_category_id) if resolved_category_id is not None else None,
         transaction_type=payload.get("type"),
     )

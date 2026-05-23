@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import date as date_type
 from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
 
@@ -10,6 +11,7 @@ from src.shared.exceptions import ValidationError
 class Transaction:
     description: str
     amount: Decimal | str | int | float
+    date: date_type | str
     category_id: int
     transaction_type: str
     user_id: int
@@ -24,6 +26,15 @@ class Transaction:
             self.amount = Decimal(str(self.amount))
         except (InvalidOperation, ValueError) as error:
             raise ValidationError("Transaction amount must be a valid decimal.") from error
+
+        try:
+            self.date = (
+                self.date
+                if type(self.date) is date_type
+                else date_type.fromisoformat(str(self.date).strip())
+            )
+        except ValueError as error:
+            raise ValidationError("Transaction date must be a valid ISO date.") from error
 
         if self.amount <= Decimal("0"):
             raise ValidationError("Transaction amount must be greater than zero.")
@@ -41,6 +52,7 @@ class Transaction:
             "id": self.id,
             "description": self.description,
             "amount": f"{self.amount:.2f}",
+            "date": self.date.isoformat(),
             "category_id": self.category_id,
             "type": self.transaction_type,
             "user_id": self.user_id,

@@ -16,6 +16,7 @@ class SQLAlchemyTransactionRepository(TransactionRepository):
         model = TransactionModel(
             description=transaction.description,
             amount=transaction.amount,
+            date=transaction.date,
             category_id=transaction.category_id,
             type=transaction.transaction_type,
             user_id=transaction.user_id,
@@ -58,6 +59,7 @@ class SQLAlchemyTransactionRepository(TransactionRepository):
         model = self.session.execute(statement).scalar_one()
         model.description = transaction.description
         model.amount = transaction.amount
+        model.date = transaction.date
         model.category_id = transaction.category_id
         model.type = transaction.transaction_type
         self.session.commit()
@@ -79,6 +81,7 @@ class SQLAlchemyTransactionRepository(TransactionRepository):
             id=model.id,
             description=model.description,
             amount=model.amount,
+            date=model.date,
             category_id=model.category_id,
             transaction_type=model.type,
             user_id=model.user_id,

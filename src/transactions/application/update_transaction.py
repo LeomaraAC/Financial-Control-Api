@@ -22,6 +22,7 @@ class UpdateTransactionUseCase:
         user_id: int,
         description: str | None = None,
         amount=None,
+        date=None,
         category_id: int | None = None,
         transaction_type: str | None = None,
     ) -> Transaction:
@@ -41,6 +42,7 @@ class UpdateTransactionUseCase:
             id=existing_transaction.id,
             description=description or existing_transaction.description,
             amount=amount if amount is not None else existing_transaction.amount,
+            date=date or existing_transaction.date,
             category_id=resolved_category_id,
             transaction_type=transaction_type or existing_transaction.transaction_type,
             user_id=user_id,

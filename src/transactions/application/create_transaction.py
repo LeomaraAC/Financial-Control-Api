@@ -20,6 +20,7 @@ class CreateTransactionUseCase:
         *,
         description: str,
         amount,
+        date,
         category_id: int,
         transaction_type: str,
         user_id: int,
@@ -31,6 +32,7 @@ class CreateTransactionUseCase:
         transaction = Transaction(
             description=description,
             amount=amount,
+            date=date,
             category_id=category.id,
             transaction_type=transaction_type,
             user_id=user_id,

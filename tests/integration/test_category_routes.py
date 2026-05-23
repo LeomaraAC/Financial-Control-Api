@@ -43,6 +43,7 @@ def test_category_delete_is_blocked_when_transactions_exist(client, auth_context
         json={
             "description": "May salary",
             "amount": "1000.00",
+            "date": "2026-05-22",
             "category_id": category_id,
             "type": "R",
         },

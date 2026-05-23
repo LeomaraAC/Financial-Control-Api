@@ -45,7 +45,8 @@ Banco de dados PostgreSQL, arquitetura DDD, autenticação JWT, testes unitário
 | id           | int            | PK, auto increment, NOT NULL      |
 | description  | varchar        | NOT NULL                          |
 | amount       | decimal        | NOT NULL                          |
-| categorie_id | int            | FK → categories.id, NOT NULL      |
+| date         | date           | NOT NULL                          |
+| category_id  | int            | FK → categories.id, NOT NULL      |
 | type         | enum('R', 'D') | NOT NULL (R = Receita, D = Despesa)|
 | user_id      | int            | FK → users.id, NOT NULL           |
 
@@ -190,6 +191,7 @@ financial_api/
 - Todo recurso (category, transaction) pertence a um `user_id` extraído do JWT — nunca do body da request.
 - Um usuário só pode acessar/modificar seus próprios dados.
 - `amount` deve ser maior que zero.
+- `date` deve estar no formato ISO `YYYY-MM-DD`.
 - `type` aceita apenas `R` (Receita) ou `D` (Despesa).
 - Ao deletar uma categoria, verificar se há transactions vinculadas antes de permitir.
 - Email deve ser único no cadastro.

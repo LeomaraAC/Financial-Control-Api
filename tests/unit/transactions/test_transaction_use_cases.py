@@ -25,6 +25,7 @@ def test_create_transaction_requires_category_owned_by_user() -> None:
         CreateTransactionUseCase(transaction_repository, category_repository).execute(
             description="Salary",
             amount="100.00",
+            date="2026-05-22",
             category_id=99,
             transaction_type="R",
             user_id=4,
@@ -43,6 +44,7 @@ def test_create_transaction_persists_transaction() -> None:
         id=10,
         description=transaction.description,
         amount=transaction.amount,
+        date=transaction.date,
         category_id=transaction.category_id,
         transaction_type=transaction.transaction_type,
         user_id=transaction.user_id,
@@ -54,6 +56,7 @@ def test_create_transaction_persists_transaction() -> None:
     ).execute(
         description="Salary",
         amount="100.00",
+        date="2026-05-22",
         category_id=2,
         transaction_type="R",
         user_id=4,
@@ -61,6 +64,7 @@ def test_create_transaction_persists_transaction() -> None:
 
     assert transaction.id == 10
     assert transaction.amount == Decimal("100.00")
+    assert transaction.date.isoformat() == "2026-05-22"
 
 
 def test_get_transaction_raises_when_not_found() -> None:
@@ -78,6 +82,7 @@ def test_update_transaction_validates_replacement_category() -> None:
         id=5,
         description="Groceries",
         amount="25.00",
+        date="2026-05-20",
         category_id=1,
         transaction_type="D",
         user_id=3,
@@ -90,6 +95,38 @@ def test_update_transaction_validates_replacement_category() -> None:
             user_id=3,
             category_id=9,
         )
+
+
+def test_update_transaction_reuses_existing_date_when_not_in_payload() -> None:
+    transaction_repository = Mock(spec=TransactionRepository)
+    category_repository = Mock(spec=CategoryRepository)
+    existing_transaction = Transaction(
+        id=5,
+        description="Groceries",
+        amount="25.00",
+        date="2026-05-20",
+        category_id=1,
+        transaction_type="D",
+        user_id=3,
+    )
+    transaction_repository.get_by_id_for_user.return_value = existing_transaction
+    transaction_repository.update.side_effect = lambda transaction: transaction
+    category_repository.get_by_id_for_user.return_value = Category(
+        id=1,
+        description="Food",
+        user_id=3,
+    )
+
+    transaction = UpdateTransactionUseCase(
+        transaction_repository,
+        category_repository,
+    ).execute(
+        transaction_id=5,
+        user_id=3,
+        description="Weekly groceries",
+    )
+
+    assert transaction.date.isoformat() == "2026-05-20"
 
 
 def test_list_transactions_passes_filters_to_repository() -> None:
